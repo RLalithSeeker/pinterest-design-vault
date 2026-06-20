@@ -1,0 +1,5 @@
+# Copy to config.yaml and set your handle. config.yaml is gitignored.
+pinterest_username: "your_pinterest_handle"
+boards:
+  web-ideas: references     # design refs (palettes, UI, branding, typography)
+  design-assets: assets     # usable imagery (textures, photos, backgrounds)

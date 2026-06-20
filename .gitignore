@@ -1,0 +1,18 @@
+# --- personal data / downloaded media — never publish ---
+config.yaml
+vault.json
+.claude.md
+MOTION-REFERENCES.md
+Design-Vault.md
+design-assets/
+fetched/
+curated/
+.fetch-seen.json
+# obsidian + python cruft
+.obsidian/
+**/.obsidian/
+__pycache__/
+*.pyc
+venv/
+.venv/
+_*.py
