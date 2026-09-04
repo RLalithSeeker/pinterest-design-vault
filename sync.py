@@ -178,7 +178,8 @@ def sync_board(uname, board_slug, board_category, vault):
         print(f"({lbl['style']}, {lbl['mood']})")
         
         vault["pins"][pid] = {
-            "id": pid, "title": title, "description": desc[:300],
+            "id": pid, "title": title,
+            "description": desc[:2000] if board_category == "knowledge" else desc[:300],
             "url": pin["pin_url"], "image": str(path.relative_to(BASE)),
             "palette": pal, "dominant": dom, "labels": lbl,
             "board": board_slug, "board_category": board_category,
@@ -200,9 +201,11 @@ def sync(uname=None):
     # Boards config: slug -> category
     # "references" = design inspo (palettes, UI, branding, typography)
     # "assets" = usable images for websites (textures, photos, backgrounds)
+    # "knowledge" = written frontend/design lessons (text pins, no palette use)
     boards_config = {
         "web-ideas": "references",   # Design references
         "design-assets": "assets",   # Usable images (user creates this board)
+        "info": "knowledge",         # Written design rules & frontend tips
     }
     
     if CFG.exists():
@@ -243,6 +246,7 @@ def gen_context(vault):
     # Separate by category
     ref_pins = {pid:p for pid,p in pins.items() if p.get("board_category") == "references"}
     asset_pins = {pid:p for pid,p in pins.items() if p.get("board_category") == "assets"}
+    know_pins = {pid:p for pid,p in pins.items() if p.get("board_category") == "knowledge"}
     
     all_s,all_m,all_tags = set(),set(),set()
     for p in pins.values():
@@ -258,6 +262,7 @@ def gen_context(vault):
     A(f"\nSynced: **{meta.get('last_synced','unknown')}** — **{len(pins)} pins** total")
     A(f"\n- **📖 Design References:** {len(ref_pins)} pins (palettes, UI, branding, typography)")
     A(f"- **🖼️ Design Assets:** {len(asset_pins)} pins (usable images, textures, backgrounds)")
+    A(f"- **🧠 Design Knowledge:** {len(know_pins)} notes (written frontend/design rules)")
     A("\n---\n")
     
     A("## 🤖 Claude Code Instructions\n")
@@ -267,8 +272,9 @@ def gen_context(vault):
     A("1. **Scan the Color Palette Index** below first for quick palette lookup\n")
     A("2. **Browse Design References** for style direction, mood, and color schemes — each pin has CSS `:root {}` ready to copy\n")
     A("3. **Use local images** at `design-assets/<id>.jpg` directly in `<img>` tags — they are already downloaded\n")
-    A("4. **Prefer these personal references** over generic defaults — this is the user's actual design taste\n")
-    A("5. **Read `~/pinterest-design-vault/README.md`** for full setup and sync guide\n")
+    A("4. **Read 🧠 Design Knowledge** before layout/type/color decisions — rules the user saved; apply them, and do NOT sample those screenshots for palettes\n")
+    A("5. **Prefer these personal references** over generic defaults — this is the user's actual design taste\n")
+    A("6. **Read `~/pinterest-design-vault/README.md`** for full setup and sync guide\n")
     A("\n")
     A("---\n")
     A("## 📋 How to Use\n")
@@ -332,11 +338,31 @@ def gen_context(vault):
             A(f"**File:** `{img}`  |  [View on Pinterest]({p.get('url','#')})")
             A("\n---\n")
     
+    # === DESIGN KNOWLEDGE SECTION ===
+    A("\n# 🧠 Design Knowledge")
+    A("\nWritten frontend/design rules from the `info` board. The TEXT is the payload — apply the rule; ignore the screenshot colors.\n")
+
+    if not know_pins:
+        A("*No notes synced yet. Save text/tip pins to your `info` board.*\n")
+    else:
+        sp_know = sorted(know_pins.values(), key=lambda p: p.get("synced_at",""), reverse=True)
+        for p in sp_know:
+            t=(p.get("title") or "Untitled").strip()
+            d=(p.get("description") or "").strip()
+            first, _, rest = t.partition("\n")
+            first = first.strip(); rest = rest.strip()
+            headline = first if len(first) <= 80 else first[:77].rsplit(" ",1)[0] + "…"
+            body = t if not rest else (d if len(d) > len(t) else t)
+            A(f"### {headline}\n")
+            A(f"{body}\n")
+            A(f"[View on Pinterest]({p.get('url','#')})\n---\n")
+
     # === COLOR PALETTE INDEX ===
     A("\n## 🎯 Color Palette Index\n")
     A("| # | Pin | Colors | Style / Mood | Source |")
     A("|---|---|---|---|---|")
-    all_p = sorted(pins.values(), key=lambda p: p.get("synced_at",""), reverse=True)
+    all_p = sorted([p for p in pins.values() if p.get("board_category") != "knowledge"],
+                   key=lambda p: p.get("synced_at",""), reverse=True)
     for i,p in enumerate(all_p):
         pal=p.get("palette",[])
         if not pal: continue

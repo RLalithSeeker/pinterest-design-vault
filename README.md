@@ -32,12 +32,14 @@ pinterest_username: "your_pinterest_handle"
 boards:
   web-ideas: references       # Design references (palettes, UI, branding)
   design-assets: assets        # Usable images (textures, photos)
+  info: knowledge              # Written frontend/design rules (text pins)
 ```
 
 ### 2. Create Pinterest boards
 
 - **"Web Ideas"** → Save design references (UI, palettes, branding, typography)
 - **"Design Assets"** → Save usable images (textures, photos, backgrounds)
+- **"Info"** → Save written rules/tips (60-30-10, spacing, dark-UI type). Text is kept, colors ignored.
 
 ### 3. Sync
 
@@ -64,6 +66,7 @@ ln -sf ~/pinterest-design-vault/.claude.md ~/.claude.md
 | **Color Palette Index** | Table of all palettes with hex codes | Quick copy-paste colors |
 | **Design References** | Pins with style, mood, palette, CSS vars | Style direction & color schemes |
 | **Design Assets** | Images you can use directly | Drop into `<img>` or background |
+| **Design Knowledge** | Written rules from the `info` board | Read BEFORE layout/type/color decisions; do not sample their palettes |
 
 Each pin has:
 - 🎨 Hex color palette
